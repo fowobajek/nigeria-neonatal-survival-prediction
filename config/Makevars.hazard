@@ -1,0 +1,3 @@
+# The installed R framework provides BLAS/LAPACK; its obsolete external FLIBS
+# path is not needed by this C++-only translation unit. No Fortran is compiled.
+FLIBS =

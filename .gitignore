@@ -1,0 +1,9 @@
+data/
+work/
+.DS_Store
+.Rhistory
+.Rproj.user/
+*.sav
+*.SAV
+*.rds
+*.RData
