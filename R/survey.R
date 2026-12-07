@@ -19,6 +19,14 @@ MATV<-c('v106','v133','v155','v714','v717','v501','v130','v131','v438','v445','v
 design_fields <- function(d,y,p='v') {
  cluster<-getn(d,paste0(p,'021'));cluster[is.na(cluster)]<-getn(d,paste0(p,'001'))[is.na(cluster)]
  st<-getn(d,paste0(p,'022'));if(length(unique(na.omit(st)))<2){st<-getn(d,paste0(p,'024'))*10+getn(d,paste0(p,'025'));log_msg('Documented legacy stratum reconstruction for ',y,' ',p)}
+ if (y == 2008) {
+   state <- getn(d, "sstate")
+   residence <- getn(d, "v025")
+   if (anyNA(state) || anyNA(cluster) || !all(residence %in% c(1, 2))) {
+     stop("Missing or invalid 2008 PSU, state or residence")
+   }
+   st <- key(state, residence)
+ }
  data.table(year=y,wt=getn(d,paste0(p,'005'))/1e6,psu=key(y,cluster),strata=key(y,st),hh=key(y,getn(d,paste0(p,'001')),getn(d,paste0(p,'002'))),state=state_name(getlab(d,if(p=='hv')'shstate' else 'sstate')),zone=tools::toTitleCase(tolower(getlab(d,paste0(p,'024')))))
 }
 make_birth <- function(y) {

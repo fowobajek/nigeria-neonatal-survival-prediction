@@ -31,6 +31,12 @@ for (i in seq_len(nrow(manifest))) {
   assign(paste(row$year,row$recode), x, envir=raw_tables)
 }
 raw <- function(y,r) copy(get(paste(y,r), envir=raw_tables, inherits=FALSE))
+# Check the actual IR sampling frame against the BR outcomes before any model fits.
+frame08 <- unique(design_fields(raw(2008, "IR"), 2008)[, .(psu, strata)])
+birth08 <- unique(design_fields(raw(2008, "BR"), 2008)[, .(psu, strata)])
+stopifnot(uniqueN(frame08$strata) == 74L, !anyDuplicated(frame08$psu),
+          nrow(fsetdiff(birth08, frame08)) == 0L)
+message("Verified 74 state-by-residence strata and the 2008 birth-to-frame PSU mapping.")
 births <- rbindlist(lapply(YEARS,make_birth), fill=TRUE)
 read_cache <- function(name) {stopifnot(identical(name,"births")); copy(births)}
 if (identical(stages,"prepare")) {

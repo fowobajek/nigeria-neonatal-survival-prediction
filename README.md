@@ -36,6 +36,15 @@ For a short software exercise use `ML_PROFILE=integration`. Its outputs serve as
 
 Look under `work/<fingerprint>/output/full/neonatal/`. The primary contrast in `Table_primary_contrast.csv` is the shared-minus-separate difference in inverse-censoring-weighted Brier score at 28 days. Lower scores indicate better prediction. This paired evaluation interval holds the trained models and the administrative censoring distribution fixed. `Table_ensemble_refit_interval.csv` reports training-and-evaluation uncertainty, conditional on the chosen hyperparameters. Files containing `complete28` describe records with at least 28 days from birth to interview. `Table_survival_sensitivity_refits.csv` reports no-height and recalibration contrasts with training repeated. Files containing `pregnancy` or `sibling` refer to their respective secondary analyses.
 
-The code retains the historical sampling-stratum construction used in the saved results. For the 2008 survey it uses v022 and produces 12 strata. The original survey design stratified by state and residence, yielding 74 strata. This distinction affects historical training resampling and 2008 sibling-history uncertainty. The conditional comparison that resamples only the 2024 test survey uses the 2024 frame. The archived 2008 intervals should be interpreted under the implemented grouping. See Appendix B of the [Nigeria DHS 2008 report](https://dhsprogram.com/pubs/pdf/FR222/FR222.pdf).
 
-The source modules were extracted from the archived study pipeline and reorganized for standalone execution. The release changes paths, entry points, checkpoint namespaces and the scope of recorded software provenance. Its checkpoints are local to this release. `environment/source_versions.csv` records the source modules corroborated against the saved program hashes. The separate survival-sensitivity provenance object held no file-level hash list. Its procedure and package versions are included. Rounding in generated HTML and LaTeX output serves display only. The CSV results retain the exported numeric precision.
+## Reproducing the corrected manuscript results
+
+For 2008 the runner constructs strata from state and residence and checks the birth-to-survey-frame mapping. The complete 2008 frame has 886 primary sampling units in 74 strata. The manuscript rerun used the full profile and the primary, survival_sensitivities and sibling_survival stages. The pregnancy analysis and descriptive reproductive crosswalks are retained from the original release.
+
+From the repository root, use the same local DHS input directory for each stage. The following command runs the three stages that use the corrected 2008 frame.
+
+```sh
+ML_PROFILE=full ML_CORES=3 Rscript run.R primary survival_sensitivities sibling_survival
+```
+
+The [original analysis release](https://github.com/fowobajek/nigeria-neonatal-survival-prediction/tree/a23f48a5785d5a839d7dc3b16722b8dc8785400f) records the programme used for the earlier 12-stratum analysis and the retained pregnancy results.
